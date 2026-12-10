@@ -926,6 +926,12 @@ static int zip_reader_open(zip_reader *zr, const char *archive_path) {
         return -1;
     }
 
+    /* Every central-directory header occupies at least 46 bytes, so a claimed
+     * entry count above cd_size/46 is impossible. Clamping keeps the table
+     * allocation bounded for attacker-controlled ZIP64 counts (a crafted
+     * 98-byte archive previously forced a multi-GB calloc). */
+    if (total_entries > cd_size / 46) total_entries = cd_size / 46;
+
     zr->entries = (zip_parsed_entry *)calloc((size_t)(total_entries ? total_entries : 1),
                                              sizeof(zip_parsed_entry));
     if (!zr->entries) { zip_reader_close(zr); return -1; }
