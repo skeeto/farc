@@ -1473,6 +1473,17 @@ static int extract_one_entry(const zip_reader *zr, const zip_parsed_entry *e,
         return -1;
     }
 
+    /* Test-only verification buffers the whole entry in memory: apply the
+     * same 512 MB per-entry cap as in-memory cat/grep. The CD-controlled
+     * uncomp_size is attacker-controlled and could claim gigabytes from a
+     * tiny archive. Real extraction is unaffected (file-backed mapping). */
+    if (test_only && e->uncomp_size > ZIP_INMEM_MAX_BYTES) {
+        fprintf(stderr, "farc: entry '%s' exceeds %llu MB in-memory test limit\n",
+                e->name_utf8 ? e->name_utf8 : "",
+                (unsigned long long)(ZIP_INMEM_MAX_BYTES >> 20));
+        return -1;
+    }
+
     /* Direct buffer or file-backed mapping for DEFLATE / ZSTD */
     uint8_t *dst = NULL;
     bool used_valloc = false;
