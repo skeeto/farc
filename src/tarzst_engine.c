@@ -1410,10 +1410,14 @@ static void pax_parse_records(const char *data, size_t len,
     while (pos < len) {
         size_t rlen = 0, p = pos;
         while (p < len && data[p] >= '0' && data[p] <= '9') {
+            /* Cap accumulation: a record longer than the whole buffer can
+             * never be valid, and unchecked rlen*10 wraps around 2^64 */
+            if (rlen > len) { rlen = len + 1; p = len; break; }
             rlen = rlen * 10 + (size_t)(data[p] - '0');
             p++;
         }
-        if (rlen == 0 || p >= len || data[p] != ' ' || pos + rlen > len) break;
+        /* rlen > len - pos rejects wrap-around lengths without overflow */
+        if (rlen == 0 || p >= len || data[p] != ' ' || rlen > len - pos) break;
         p++;
         const char *rec = data + p;
         size_t rec_len = (pos + rlen) - p;
