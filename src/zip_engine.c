@@ -909,7 +909,10 @@ static int zip_reader_open(zip_reader *zr, const char *archive_path) {
     /* Check ZIP64 EOCD Locator immediately before EOCD */
     if (eocd_pos >= 20 && farc_rd32(zr->base + eocd_pos - 20) == ZIP_SIG_ZIP64_LOC) {
         uint64_t z64_off = farc_rd64(zr->base + eocd_pos - 20 + 8);
-        if (z64_off + 56 <= zr->size && farc_rd32(zr->base + z64_off) == ZIP_SIG_ZIP64_EOCD) {
+        /* Overflow-safe bounds check: the whole 56-byte ZIP64 EOCD must lie
+         * inside the mapped file (z64_off + 56 could wrap on crafted input) */
+        if (z64_off <= zr->size && zr->size - z64_off >= 56 &&
+            farc_rd32(zr->base + z64_off) == ZIP_SIG_ZIP64_EOCD) {
             const uint8_t *z64 = zr->base + z64_off;
             total_entries = farc_rd64(z64 + 32);
             cd_size       = farc_rd64(z64 + 40);
