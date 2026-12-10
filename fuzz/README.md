@@ -69,6 +69,8 @@ diagnose → fix in `src/` → commit the fix **with** the minimized input as
 | 2026-12-10 | `crashes/zip/zip64-entrycount-calloc.zip` (crafted after campaign) | `zip_reader_open` trusted the ZIP64 EOCD 64-bit entry count for `calloc` — a 98-byte archive claiming 50M entries forced a 2.8 GB allocation (`zip_engine.c:929`) | entry count clamped to `cd_size / 46` (each CDH needs ≥ 46 bytes) before allocating |
 
 Validation campaigns before these fixes: ≈55M execs across the four targets
-(2.46M on the oracle-heavy helpers target alone) plus targeted crafted inputs;
-after the fixes all regression inputs pass and farc's own archive output is
-byte-identical.
+(2.46M on the oracle-heavy helpers target alone) plus targeted crafted inputs.
+**Final verification** (2026-12-10, all fixes in): 4 targets × 15 min × 8
+workers under ASan+UBSan+LeakSanitizer — 80k+ corpus units, **zero artifacts**,
+all five regression inputs pass (`fuzz/run_campaign.sh 900` exits clean); farc's
+own archive output is byte-identical before vs. after the fixes.

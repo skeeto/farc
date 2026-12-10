@@ -22,5 +22,6 @@ fuzz/fuzz_tarzst
 fuzz/fuzz_zst
 fuzz/fuzz_helpers
 fuzz/gen_seeds
+fuzz/fuzz_*.log
 # committed crashing inputs must not be swallowed by the archive globs above
 !fuzz/crashes_regress/**
