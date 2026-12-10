@@ -11,3 +11,16 @@ prof_tmp*/
 *.o
 *.a
 farc.exe
+
+# fuzzing (fuzz/)
+fuzz/build_obj/
+fuzz/corpus/
+fuzz/crashes/
+fuzz/seeds/
+fuzz/fuzz_zip
+fuzz/fuzz_tarzst
+fuzz/fuzz_zst
+fuzz/fuzz_helpers
+fuzz/gen_seeds
+# committed crashing inputs must not be swallowed by the archive globs above
+!fuzz/crashes_regress/**
