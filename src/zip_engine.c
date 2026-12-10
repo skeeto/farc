@@ -938,6 +938,7 @@ static int zip_reader_open(zip_reader *zr, const char *archive_path) {
         const uint8_t *p = zr->base + pos;
         if (farc_rd32(p) != ZIP_SIG_CDH) {
             fprintf(stderr, "farc: invalid CDH signature at offset %llu\n", (unsigned long long)pos);
+            zr->count = idx; /* already-parsed entry names must be freed */
             zip_reader_close(zr);
             return -1;
         }
@@ -956,6 +957,7 @@ static int zip_reader_open(zip_reader *zr, const char *archive_path) {
 
         if (pos + 46 + name_len + extra_len + comm_len > cd_end) {
             fprintf(stderr, "farc: truncated CDH entry\n");
+            zr->count = idx; /* already-parsed entry names must be freed */
             zip_reader_close(zr);
             return -1;
         }
